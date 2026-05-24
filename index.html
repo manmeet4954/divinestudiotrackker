@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divine Studio — Content Dashboard</title>
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --surface: #161616;
+            --surface-2: #1f1f1f;
+            --orange: #ff5c00;
+            --orange-dim: rgba(255,92,0,0.12);
+            --text: #f0f0f0;
+            --muted: #777;
+            --dim: #3a3a3a;
+            --border: #242424;
+            --green: #22c55e;
+            --green-dim: rgba(34,197,94,0.12);
+            --red: #f04040;
+            --red-dim: rgba(240,64,64,0.12);
+            --purple: #a78bfa;
+            --purple-dim: rgba(167,139,250,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 28px 24px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); margin-bottom: 5px; }
+        h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+        .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+        .stats { display: flex; gap: 6px; }
+        .stat {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 10px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-width: 68px;
+        }
+        .stat-n { font-size: 20px; font-weight: 800; line-height: 1; }
+        .stat-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 4px; }
+        .stat.t .stat-n { color: var(--text); }
+        .stat.a .stat-n { color: var(--green); }
+        .stat.r .stat-n { color: var(--red); }
+        .stat.p .stat-n { color: var(--muted); }
+
+        /* FILTERS */
+        .filters-bar {
+            position: sticky; top: 0; z-index: 20;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+        .filters-inner {
+            max-width: 1100px; margin: 0 auto;
+            padding: 11px 24px;
+            display: flex; gap: 6px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .filters-inner::-webkit-scrollbar { display: none; }
+        .f-btn {
+            padding: 6px 14px; border-radius: 100px;
+            border: 1px solid var(--border);
+            background: transparent; color: var(--muted);
+            font-size: 12px; font-weight: 600; cursor: pointer;
+            white-space: nowrap; transition: all 0.15s;
+        }
+        .f-btn:hover { color: var(--text); border-color: #444; }
+        .f-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+        /* MAIN */
+        .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+        /* SECTION */
+        .section { margin-bottom: 40px; }
+        .section.hidden { display: none !important; }
+        .sec-head {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sec-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--orange); }
+        .sec-count { font-size: 11px; padding: 2px 8px; background: var(--surface-2); border-radius: 100px; color: var(--muted); }
+        .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+        /* TABLE */
+        .tbl-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; background: var(--surface); }
+        thead th {
+            padding: 11px 16px; text-align: left;
+            font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+            color: var(--dim); background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--surface-2); }
+        td { padding: 13px 16px; vertical-align: middle; }
+
+        .c-num { width: 40px; font-size: 12px; color: var(--dim); font-weight: 600; }
+        .c-idea { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.45; }
+        .idea-note { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+        .c-ref { width: 60px; text-align: center; }
+        .c-type { width: 100px; }
+        .c-status { width: 170px; }
+
+        .ref-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px;
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+            color: var(--orange); text-decoration: none; transition: all 0.15s;
+        }
+        .ref-link:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+        .no-ref { color: var(--dim); }
+
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 100px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+        }
+        .b-reel { background: var(--orange-dim); color: var(--orange); }
+        .b-static { background: var(--purple-dim); color: var(--purple); }
+        .b-carousel { background: var(--green-dim); color: var(--green); }
+
+        .s-toggle { display: flex; gap: 5px; }
+        .s-btn {
+            flex: 1; padding: 6px 0; border-radius: 7px;
+            border: 1px solid var(--border); background: transparent;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            transition: all 0.15s; color: var(--muted);
+        }
+        .s-btn:hover { color: var(--text); border-color: #555; }
+        .s-btn.approve.on { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+        .s-btn.reject.on  { background: var(--red-dim);   border-color: var(--red);   color: var(--red); }
+
+        /* MOBILE CARDS */
+        .cards { display: none; flex-direction: column; gap: 8px; padding: 12px; }
+        .card {
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px;
+        }
+        .card-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+        .card-n { font-size: 11px; color: var(--dim); font-weight: 600; min-width: 18px; padding-top: 2px; }
+        .card-text { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+        .card-sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+        .card-bot { display: flex; align-items: center; gap: 8px; }
+        .card-bot .s-toggle { flex: 1; }
+
+        @media (max-width: 700px) {
+            .header { padding: 18px 16px; }
+            h1 { font-size: 20px; }
+            .header-inner { flex-direction: column; align-items: flex-start; }
+            .stats { width: 100%; }
+            .stat { flex: 1; min-width: 0; padding: 8px 8px; }
+            .stat-n { font-size: 17px; }
+            .filters-inner { padding: 10px 16px; }
+            .main { padding: 20px 16px 50px; }
+            .tbl-wrap table { display: none; }
+            .cards { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div>
+            <div class="brand">Divine Studio</div>
+            <h1>Content Ideas Dashboard</h1>
+            <div class="sub">May 2026 · Review and approve ideas before production</div>
+        </div>
+        <div class="stats">
+            <div class="stat t"><span class="stat-n" id="s-total">19</span><span class="stat-l">Total</span></div>
+            <div class="stat a"><span class="stat-n" id="s-approved">0</span><span class="stat-l">Approved</span></div>
+            <div class="stat r"><span class="stat-n" id="s-rejected">0</span><span class="stat-l">Rejected</span></div>
+            <div class="stat p"><span class="stat-n" id="s-pending">19</span><span class="stat-l">Pending</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="filters-bar">
+    <div class="filters-inner">
+        <button class="f-btn active" data-cat="all">All</button>
+        <button class="f-btn" data-cat="yoga">Yoga Services</button>
+        <button class="f-btn" data-cat="aerial">Aerial Yoga</button>
+        <button class="f-btn" data-cat="gym">Gym</button>
+        <button class="f-btn" data-cat="hyrox">HYROX</button>
+        <button class="f-btn" data-cat="runclub">Run Club</button>
+        <button class="f-btn" data-cat="community">Community</button>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- YOGA SERVICES -->
+    <div class="section" data-cat="yoga">
+        <div class="sec-head">
+            <span class="sec-label">Yoga Services</span>
+            <span class="sec-count">7</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="19">
+                        <td class="c-num">19</td>
+                        <td class="c-idea">Educational Yoga Reel — Senior Citizens<div class="idea-note">Educational content format targeted at senior citizens</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DXgHuENkbrR/?igsh=YTF0bGp2MDlteDZo" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="1">
+                        <td class="c-num">1</td>
+                        <td class="c-idea">Yoga Package for Senior Citizens<div class="idea-note">Carousel in progress</div></td>
+                        <td class="c-ref"><span class="no-ref">—</span></td>
+                        <td class="c-type"><span class="badge b-carousel">Carousel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="2">
+                        <td class="c-num">2</td>
+                        <td class="c-idea">Training a Senior Citizen<div class="idea-note">Video of Gautam training a senior citizen</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DA_DPZJqGlv/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="3">
+                        <td class="c-num">3</td>
+                        <td class="c-idea">Yoga Class Reel with Ambala Keyword<div class="idea-note">Mention Ambala — run club reel went viral doing this</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DLJyz6JTjPw/?igsh=bDhoYmZkdzAwMHN3" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="4">
+                        <td class="c-num">4</td>
+                        <td class="c-idea">3 Different Yoga Classes at Divine<div class="idea-note">Normal Yoga, Mat Pilates, Aerial Yoga — quick clips with text labels</div></td>
+                        <td class="c-ref"><span class="no-ref">—</span></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="5">
+                        <td class="c-num">5</td>
+                        <td class="c-idea">Showing Up Matters</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/p/DVu3n5bgjzC/?igsh=MXVzNTBvZXFtZjR2Nw==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-static">Static</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="6">
+                        <td class="c-num">6</td>
+                        <td class="c-idea">Yoga Reel with Voiceover</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DLJeBTXCm8-/?igsh=MWxpMWRkb2dtdG5xbg==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="19"><div class="card-top"><span class="card-n">19</span><div class="card-text">Educational Yoga Reel — Senior Citizens<span class="card-sub">Educational content format targeted at senior citizens</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DXgHuENkbrR/?igsh=YTF0bGp2MDlteDZo" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="1"><div class="card-top"><span class="card-n">1</span><div class="card-text">Yoga Package for Senior Citizens<span class="card-sub">Carousel in progress</span></div></div><div class="card-bot"><span class="badge b-carousel">Carousel</span><span class="no-ref">—</span><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="2"><div class="card-top"><span class="card-n">2</span><div class="card-text">Training a Senior Citizen<span class="card-sub">Video of Gautam training a senior citizen</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DA_DPZJqGlv/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="3"><div class="card-top"><span class="card-n">3</span><div class="card-text">Yoga Class Reel with Ambala Keyword<span class="card-sub">Mention Ambala — run club reel went viral doing this</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DLJyz6JTjPw/?igsh=bDhoYmZkdzAwMHN3" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="4"><div class="card-top"><span class="card-n">4</span><div class="card-text">3 Different Yoga Classes at Divine<span class="card-sub">Normal Yoga, Mat Pilates, Aerial Yoga</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><span class="no-ref">—</span><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="5"><div class="card-top"><span class="card-n">5</span><div class="card-text">Showing Up Matters</div></div><div class="card-bot"><span class="badge b-static">Static</span><a href="https://www.instagram.com/p/DVu3n5bgjzC/?igsh=MXVzNTBvZXFtZjR2Nw==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="6"><div class="card-top"><span class="card-n">6</span><div class="card-text">Yoga Reel with Voiceover</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DLJeBTXCm8-/?igsh=MWxpMWRkb2dtdG5xbg==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AERIAL YOGA -->
+    <div class="section" data-cat="aerial">
+        <div class="sec-head">
+            <span class="sec-label">Aerial Yoga</span>
+            <span class="sec-count">1</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="7">
+                        <td class="c-num">7</td>
+                        <td class="c-idea">Aerial Yoga Carousel<div class="idea-note">Images of clients in aerial yoga</div></td>
+                        <td class="c-ref"><span class="no-ref">—</span></td>
+                        <td class="c-type"><span class="badge b-carousel">Carousel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="7"><div class="card-top"><span class="card-n">7</span><div class="card-text">Aerial Yoga Carousel<span class="card-sub">Images of clients in aerial yoga</span></div></div><div class="card-bot"><span class="badge b-carousel">Carousel</span><span class="no-ref">—</span><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GYM -->
+    <div class="section" data-cat="gym">
+        <div class="sec-head">
+            <span class="sec-label">Gym</span>
+            <span class="sec-count">7</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="8">
+                        <td class="c-num">8</td>
+                        <td class="c-idea">Saturday Gym Challenges<div class="idea-note">Record a challenge every Saturday and post as a reel</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DYM7IwAy-UR/?igsh=MTQ0Nnkzcjdma3N0aw==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="9">
+                        <td class="c-num">9</td>
+                        <td class="c-idea">One Word About the Gym<div class="idea-note">Ask members to say one word, compile into a montage</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DLXAJheBDCN/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="10">
+                        <td class="c-num">10</td>
+                        <td class="c-idea">Clients Working Out / Progress<div class="idea-note">Photos of members training; can also show client progress</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/p/DWa7lXkiN5h/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-static">Static</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="11">
+                        <td class="c-num">11</td>
+                        <td class="c-idea">Member of the Month<div class="idea-note">Announce a member every month to drive community engagement</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/p/DXwUm_JiEoy/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-static">Static</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="12">
+                        <td class="c-num">12</td>
+                        <td class="c-idea">Why Did You Show Up Today</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DWkILyokvuq/?igsh=ZGJiZHBuZzk4d3ht" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="13">
+                        <td class="c-num">13</td>
+                        <td class="c-idea">Work on Yourself — Motivation<div class="idea-note">Featuring Gautam</div></td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DXvaH7uRuo8/?igsh=eW5oaTA1eHJyZWQz" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="14">
+                        <td class="c-num">14</td>
+                        <td class="c-idea">Member Scorecard</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/p/DYEkCH_FMOK/?igsh=Zmw2NmFtcjNxYTlq" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-static">Static</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="8"><div class="card-top"><span class="card-n">8</span><div class="card-text">Saturday Gym Challenges<span class="card-sub">Record a challenge every Saturday</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DYM7IwAy-UR/?igsh=MTQ0Nnkzcjdma3N0aw==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="9"><div class="card-top"><span class="card-n">9</span><div class="card-text">One Word About the Gym<span class="card-sub">Ask members, compile into a montage</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DLXAJheBDCN/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="10"><div class="card-top"><span class="card-n">10</span><div class="card-text">Clients Working Out / Progress<span class="card-sub">Photos of members training; can show progress</span></div></div><div class="card-bot"><span class="badge b-static">Static</span><a href="https://www.instagram.com/p/DWa7lXkiN5h/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="11"><div class="card-top"><span class="card-n">11</span><div class="card-text">Member of the Month<span class="card-sub">Announce monthly to drive engagement</span></div></div><div class="card-bot"><span class="badge b-static">Static</span><a href="https://www.instagram.com/p/DXwUm_JiEoy/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="12"><div class="card-top"><span class="card-n">12</span><div class="card-text">Why Did You Show Up Today</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DWkILyokvuq/?igsh=ZGJiZHBuZzk4d3ht" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="13"><div class="card-top"><span class="card-n">13</span><div class="card-text">Work on Yourself — Motivation<span class="card-sub">Featuring Gautam</span></div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DXvaH7uRuo8/?igsh=eW5oaTA1eHJyZWQz" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="14"><div class="card-top"><span class="card-n">14</span><div class="card-text">Member Scorecard</div></div><div class="card-bot"><span class="badge b-static">Static</span><a href="https://www.instagram.com/p/DYEkCH_FMOK/?igsh=Zmw2NmFtcjNxYTlq" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HYROX -->
+    <div class="section" data-cat="hyrox">
+        <div class="sec-head">
+            <span class="sec-label">HYROX</span>
+            <span class="sec-count">2</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="15">
+                        <td class="c-num">15</td>
+                        <td class="c-idea">Good Addiction</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DWsdj60sleY/?igsh=MWV6ZmxqMnlqbGNpbw==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                    <tr data-id="16">
+                        <td class="c-num">16</td>
+                        <td class="c-idea">HYROX Workout Under 30 Seconds</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DJ57rWUtTI6/?igsh=MTZyeHhxc241aHNpOQ==" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="15"><div class="card-top"><span class="card-n">15</span><div class="card-text">Good Addiction</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DWsdj60sleY/?igsh=MWV6ZmxqMnlqbGNpbw==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+                <div class="card" data-id="16"><div class="card-top"><span class="card-n">16</span><div class="card-text">HYROX Workout Under 30 Seconds</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DJ57rWUtTI6/?igsh=MTZyeHhxc241aHNpOQ==" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RUN CLUB -->
+    <div class="section" data-cat="runclub">
+        <div class="sec-head">
+            <span class="sec-label">Run Club</span>
+            <span class="sec-count">1</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="17">
+                        <td class="c-num">17</td>
+                        <td class="c-idea">Showing Up Matters — Hook Based Motivation</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DYPb3-8yyAx/?igsh=cno0Y3doN2thaXF4" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="17"><div class="card-top"><span class="card-n">17</span><div class="card-text">Showing Up Matters — Hook Based Motivation</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DYPb3-8yyAx/?igsh=cno0Y3doN2thaXF4" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="section" data-cat="community">
+        <div class="sec-head">
+            <span class="sec-label">Community</span>
+            <span class="sec-count">1</span>
+            <span class="sec-line"></span>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Idea</th><th>Ref</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr data-id="18">
+                        <td class="c-num">18</td>
+                        <td class="c-idea">Smile If You Want Another Coach</td>
+                        <td class="c-ref"><a href="https://www.instagram.com/reel/DYhbSv0Myco/?igsh=NTYyZGEzemZvNGJk" target="_blank" class="ref-link">&#8599;</a></td>
+                        <td class="c-type"><span class="badge b-reel">Reel</span></td>
+                        <td class="c-status"><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div class="card" data-id="18"><div class="card-top"><span class="card-n">18</span><div class="card-text">Smile If You Want Another Coach</div></div><div class="card-bot"><span class="badge b-reel">Reel</span><a href="https://www.instagram.com/reel/DYhbSv0Myco/?igsh=NTYyZGEzemZvNGJk" target="_blank" class="ref-link">&#8599;</a><div class="s-toggle"><button class="s-btn approve" data-action="approved">Approve</button><button class="s-btn reject" data-action="rejected">Reject</button></div></div></div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /main -->
+
+<script>
+(function () {
+    const STORAGE_KEY = 'ds2026_';
+
+    function getStatus(id) {
+        try { return localStorage.getItem(STORAGE_KEY + id) || 'pending'; } catch(e) { return 'pending'; }
+    }
+    function saveStatus(id, val) {
+        try { localStorage.setItem(STORAGE_KEY + id, val); } catch(e) {}
+    }
+
+    function updateStats() {
+        let a = 0, r = 0, p = 0;
+        document.querySelectorAll('[data-id]').forEach(function(el) {
+            // only count unique ids (table row, not card)
+            if (!el.closest('tbody') && !el.closest('.cards')) return;
+            if (el.closest('tbody')) {
+                const id = el.dataset.id;
+                const s = getStatus(id);
+                if (s === 'approved') a++;
+                else if (s === 'rejected') r++;
+                else p++;
+            }
+        });
+        document.getElementById('s-approved').textContent = a;
+        document.getElementById('s-rejected').textContent = r;
+        document.getElementById('s-pending').textContent = p;
+    }
+
+    function applyStatus(id) {
+        const s = getStatus(id);
+        document.querySelectorAll('[data-id="' + id + '"]').forEach(function(el) {
+            var approve = el.querySelector('.s-btn.approve');
+            var reject  = el.querySelector('.s-btn.reject');
+            if (approve) approve.classList.toggle('on', s === 'approved');
+            if (reject)  reject.classList.toggle('on', s === 'rejected');
+        });
+    }
+
+    // Init all states from localStorage
+    document.querySelectorAll('[data-id]').forEach(function(el) {
+        applyStatus(el.dataset.id);
+    });
+    updateStats();
+
+    // Toggle handler via event delegation
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var container = btn.closest('[data-id]');
+        if (!container) return;
+        var id = container.dataset.id;
+        var action = btn.dataset.action;
+        var cur = getStatus(id);
+        var next = cur === action ? 'pending' : action;
+        saveStatus(id, next);
+        applyStatus(id);
+        updateStats();
+    });
+
+    // Ref links — explicit window.open so popup blockers don't interfere
+    document.addEventListener('click', function(e) {
+        var link = e.target.closest('a.ref-link');
+        if (!link) return;
+        e.preventDefault();
+        var url = link.getAttribute('href');
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    // Filter tabs
+    document.querySelectorAll('.f-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.f-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var cat = btn.dataset.cat;
+            document.querySelectorAll('.section').forEach(function(sec) {
+                sec.classList.toggle('hidden', cat !== 'all' && sec.dataset.cat !== cat);
+            });
+        });
+    });
+})();
+</script>
+</body>
+</html>
